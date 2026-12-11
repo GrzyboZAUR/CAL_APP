@@ -273,11 +273,11 @@ def szukaj():
 
     with get_connection() as conn:
         with conn.cursor(dictionary=True) as cur:
+            # USUWAMY TIME_FORMAT, pobieramy surowe wartości
             cur.execute("""
                 SELECT c.nazwa AS cal, w.tytul, w.dzien_tygodnia,
                        w.kategoria,
-                       TIME_FORMAT(w.godzina_startu, '%%H:%%i') AS godzina_startu,
-                       TIME_FORMAT(w.godzina_konca, '%%H:%%i') AS godzina_konca
+                       w.godzina_startu, w.godzina_konca
                 FROM wydarzenia w
                 JOIN cale c ON c.id = w.cal_id
                 WHERE w.tytul LIKE %s OR w.opis LIKE %s OR w.kategoria LIKE %s
@@ -287,9 +287,10 @@ def szukaj():
             """, (f"%{q}%", f"%{q}%", f"%{q}%"))
             wyniki = cur.fetchall()
 
-            for w in wyniki:
-                w["godzina_startu"] = format_czas(w["godzina_startu"])
-                w["godzina_konca"] = format_czas(w["godzina_konca"])
+    # FORMATOWANIE W PYTHONIE
+    for w in wyniki:
+        w["godzina_startu"] = format_czas(w["godzina_startu"])
+        w["godzina_konca"] = format_czas(w["godzina_konca"])
 
     tresc = render_template_string(SZUKAJ, q=q, wyniki=wyniki)
     return render_template_string(BAZA, content=tresc, q=q)
@@ -305,10 +306,10 @@ def eksport_excel(nazwa):
                 abort(404)
             cal_id = row["id"]
 
+            # USUWAMY TIME_FORMAT
             cur.execute("""
                 SELECT tytul, opis, kategoria, dzien_tygodnia,
-                       TIME_FORMAT(godzina_startu, '%%H:%%i') AS godzina_startu,
-                       TIME_FORMAT(godzina_konca, '%%H:%%i') AS godzina_konca
+                       godzina_startu, godzina_konca
                 FROM wydarzenia
                 WHERE cal_id = %s
                 ORDER BY FIELD(dzien_tygodnia,
@@ -317,9 +318,10 @@ def eksport_excel(nazwa):
             """, (cal_id,))
             wydarzenia = cur.fetchall()
 
-            for w in wydarzenia:
-                w["godzina_startu"] = format_czas(w["godzina_startu"])
-                w["godzina_konca"] = format_czas(w["godzina_konca"])
+    # FORMATOWANIE W PYTHONIE
+    for w in wydarzenia:
+        w["godzina_startu"] = format_czas(w["godzina_startu"])
+        w["godzina_konca"] = format_czas(w["godzina_konca"])
 
     wb = Workbook()
     ws = wb.active
