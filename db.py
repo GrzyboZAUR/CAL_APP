@@ -51,8 +51,8 @@ def zapisz_wydarzenia(conn, wydarzenia: list, tydzien_od=None, tydzien_do=None):
     sql = """
         INSERT INTO wydarzenia
             (cal_id, tytul, opis, kategoria, dzien_tygodnia,
-             godzina_startu, godzina_konca, zrodlo_url, tydzien_od, tydzien_do)
-        VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
+             godzina_startu, godzina_konca, zrodlo_url, tydzien_od, tydzien_do, data_start)
+        VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
         ON DUPLICATE KEY UPDATE
             opis = VALUES(opis),
             kategoria = VALUES(kategoria),
@@ -60,6 +60,7 @@ def zapisz_wydarzenia(conn, wydarzenia: list, tydzien_od=None, tydzien_do=None):
             zrodlo_url = VALUES(zrodlo_url),
             tydzien_od = VALUES(tydzien_od),
             tydzien_do = VALUES(tydzien_do),
+            data_start = VALUES(data_start),
             data_scrapowania = CURRENT_TIMESTAMP
     """
 
@@ -76,8 +77,10 @@ def zapisz_wydarzenia(conn, wydarzenia: list, tydzien_od=None, tydzien_do=None):
                 w.get("godzina_startu"),
                 w.get("godzina_konca"),
                 w.get("zrodlo_url"),
+                w.get("data_start"),
                 tydzien_od,
                 tydzien_do,
+                w.get("data_start"),
             ))
             # rowcount: 1 = insert, 2 = update (MySQL)
             if cur.rowcount == 1:

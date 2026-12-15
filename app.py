@@ -7,7 +7,8 @@ from io import BytesIO
 from flask import Flask, render_template_string, request, send_file, abort
 from openpyxl import Workbook
 from openpyxl.styles import Font, Alignment, PatternFill
-from datetime import timedelta, time as dt_time
+from datetime import timedelta, time as dt_time, date
+
 
 from db import get_connection
 
@@ -200,6 +201,9 @@ def index():
 def widok_calu(nazwa):
     kategoria = request.args.get("kategoria")
 
+    tydzien_od = date.today() - timedelta(days=date.today().weekday())
+    tydzien_do = tydzien_od + timedelta(days=6)
+
     with get_connection() as conn:
         with conn.cursor(dictionary=True) as cur:
             cur.execute("SELECT id FROM cale WHERE nazwa = %s", (nazwa,))
@@ -211,11 +215,12 @@ def widok_calu(nazwa):
             sql = """
                 SELECT tytul, opis, kategoria, dzien_tygodnia,
                        godzina_startu, godzina_konca,
-                       tydzien_od, tydzien_do
+                       tydzien_od, tydzien_do, data_start
                 FROM wydarzenia
                 WHERE cal_id = %s
+                  AND (data_start IS NULL OR data_start BETWEEN %s AND %s)
             """
-            params = [cal_id]
+            params = [cal_id, tydzien_od, tydzien_do]
             if kategoria:
                 sql += " AND kategoria = %s"
                 params.append(kategoria)
