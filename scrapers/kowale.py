@@ -1,0 +1,127 @@
+"""Scraper: CAL Kowale – feed iCal z The Events Calendar."""
+
+import html
+import re
+from datetime import datetime
+
+import requests
+from icalendar import Calendar
+
+from db import zapisz_wydarzenia
+
+ICAL_URL = "https://grupazpasja.pl/wydarzenia/miesiac/?ical=1"
+
+HEADERS = {
+    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
+                  "AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0 Safari/537.36",
+}
+
+DNI_PL = {
+    0: "poniedziałek", 1: "wtorek", 2: "środa",
+    3: "czwartek", 4: "piątek", 5: "sobota", 6: "niedziela",
+}
+
+
+def okresl_kategorie(tytul: str) -> str:
+    t = tytul.lower()
+    if "joga" in t:
+        return "joga"
+    if "taniec" in t or "tango" in t:
+        return "taniec"
+    if "senior" in t:
+        return "seniorzy"
+    if "dzieci" in t or "młodzież" in t:
+        return "dzieci"
+    if "warsztat" in t or "rękodzie" in t:
+        return "warsztaty"
+    if "koncert" in t or "muzyka" in t:
+        return "muzyka"
+    return "inne"
+
+
+def pobierz_ical(url: str) -> bytes:
+    r = requests.get(url, headers=HEADERS, timeout=30)
+    r.raise_for_status()
+    return r.content
+
+
+def parsuj_ical(dane: bytes):
+    kalendarz = Calendar.from_ical(dane)
+    wydarzenia = []
+
+    for komponent in kalendarz.walk("VEVENT"):
+        tytul = str(komponent.get("SUMMARY", "Bez nazwy")).strip()
+        start_prop = komponent.get("DTSTART")
+        end_prop = komponent.get("DTEND")
+
+        if not start_prop or not end_prop:
+            continue
+
+        start = start_prop.dt
+        end = end_prop.dt
+
+        # Obsługa zarówno datetime (z godziną), jak i date (całodniowe)
+        if isinstance(start, datetime):
+            dzien = DNI_PL[start.weekday()]
+            godz_od = start.strftime("%H:%M")
+            godz_do = end.strftime("%H:%M")
+            data_start = start.date()
+        else:
+            # Zdarzenia całodniowe pomijamy lub można je obsłużyć osobno
+            continue
+
+        opis = str(komponent.get("DESCRIPTION", ""))
+        opis = re.sub(r"<[^>]+>", " ", opis)
+        opis = html.unescape(opis)
+        opis = re.sub(r"\s+", " ", opis).strip()
+
+        wydarzenia.append({
+            "cal": "CAL Kowale",
+            "tytul": tytul,
+            "opis": opis,
+            "kategoria": okresl_kategorie(tytul),
+            "dzien_tygodnia": dzien,
+            "godzina_startu": godz_od,
+            "godzina_konca": godz_do,
+            "zrodlo_url": str(komponent.get("URL", ICAL_URL)),
+            "data_start": data_start,
+        })
+
+    return wydarzenia
+
+
+def run(conn, tydzien_od, tydzien_do):
+    """Pobiera wydarzenia z iCal i zapisuje do bazy. Zwraca (nowe, zaktualizowane)."""
+    dane = pobierz_ical(ICAL_URL)
+    wydarzenia = parsuj_ical(dane)
+
+    if not wydarzenia:
+        raise RuntimeError("Brak wydarzeń w pliku .ics – sprawdź URL lub zawartość feedu")
+
+    # Deduplikacja (na wypadek powtórzeń dla wydarzeń cyklicznych)
+    unikalne = {}
+    for w in wydarzenia:
+        klucz = (w["cal"], w["tytul"], w["dzien_tygodnia"],
+                 w["godzina_startu"], w["godzina_konca"])
+        if klucz not in unikalne:
+            unikalne[klucz] = w
+
+    return zapisz_wydarzenia(conn, list(unikalne.values()), tydzien_od, tydzien_do)
+
+
+if __name__ == "__main__":
+    from datetime import date, timedelta
+    from db import get_connection
+
+    ref = date.today()
+    od = ref - timedelta(days=ref.weekday())
+    do = od + timedelta(days=6)
+
+    print(f"Tydzień: {od} – {do}")
+
+    conn = get_connection()
+    try:
+        nowe, akt = run(conn, od, do)
+        print(f"✅ +{nowe} nowych, ~{akt} zaktualizowanych")
+    finally:
+        conn.close()

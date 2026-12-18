@@ -14,5 +14,6 @@ SCRAPERS = [
     ("CAL Widawa",   "scrapers.widawa", "run"),
     ("CAL Maślice",  "scrapers.maslice",     "run"),
     ("CAL Plac Grunwaldzki", "scrapers.grunwaldzki", "run"),
+    ("CAL Kowale", "scrapers.kowale", "run"),
     # ("CAL Brochów", "scrapers.brochow",    "run"),   ← tak dodasz nowy
 ]
