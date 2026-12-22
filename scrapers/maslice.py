@@ -18,8 +18,24 @@ DNI_PL = ["poniedziałek", "wtorek", "środa", "czwartek", "piątek", "sobota", 
 
 
 def pobierz_tekst_grafiku():
-    """Pobiera stronę i wyciąga z niej tekst grafiku."""
-    r = requests.get(URL, headers=HEADERS, timeout=20)
+    session = requests.Session()
+    session.headers.update({
+        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
+                      "AppleWebKit/537.36 (KHTML, like Gecko) "
+                      "Chrome/120.0.0.0 Safari/537.36",
+        "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+        "Accept-Language": "pl-PL,pl;q=0.9,en;q=0.8",
+        "Referer": "https://suwalska11.pl/",
+        "Connection": "keep-alive",
+        "Upgrade-Insecure-Requests": "1",
+    })
+    r = session.get(URL, timeout=30)
+    r.raise_for_status()
+    soup = BeautifulSoup(r.text, "html.parser")
+    content = soup.find("div", class_="entry-content") or soup.find("main") or soup.body
+    return content.get_text(separator="\n", strip=True)
+
+    r = session.get(URL, timeout=30)
     r.raise_for_status()
     soup = BeautifulSoup(r.text, "html.parser")
     content = soup.find("div", class_="entry-content") or soup.find("main") or soup.body
