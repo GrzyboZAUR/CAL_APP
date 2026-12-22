@@ -1,13 +1,14 @@
 """Połączenie z bazą MySQL (XAMPP) i zapis wydarzeń."""
 
 import os
-from datetime import datetime, timedelta
+from pathlib import Path
+from dotenv import load_dotenv
 
 import mysql.connector
 from mysql.connector import Error
 from dotenv import load_dotenv
 
-load_dotenv()
+load_dotenv(Path(__file__).resolve().parent.parent / ".env")
 
 # ============================================================
 # KONFIGURACJA – dopasuj do siebie lub przenieś do .env

@@ -2,12 +2,11 @@
 
 import html
 import re
-from datetime import date
 
 import requests
 from bs4 import BeautifulSoup
 
-from db import zapisz_wydarzenia
+from skrypty.db import zapisz_wydarzenia
 
 API_URL = "https://zmieniajzakrzow.org.pl/wp-json/wp/v2/posts"
 PARAMS = {
@@ -137,7 +136,7 @@ def run(conn, tydzien_od, tydzien_do):
 
 if __name__ == "__main__":
     from datetime import date, timedelta
-    from db import get_connection
+    from skrypty.db import get_connection
 
     ref = date.today()
     od = ref - timedelta(days=ref.weekday())

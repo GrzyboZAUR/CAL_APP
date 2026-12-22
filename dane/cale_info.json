@@ -1,0 +1,50 @@
+{
+  "CAL Jagodno": {
+    "adres": "ul. Wilhelma Grapowa 1, 50-500 Wrocław",
+    "email": "caljagodno@biblioteka.wroc.pl",
+    "telefon": "71 718 61 78",
+    "www_url": "https://biblioteka.wroc.pl/harmonogram-dzialan/",
+    "opis": "Centrum Aktywności Lokalnej na Jagodnie, prowadzone przez Miejską Bibliotekę Publiczną."
+  },
+  "CAL Widawa": {
+    "adres": "ul. Dekarska 3, Wrocław",
+    "www_url": "https://wspolnyczas.org/wydarzenia/",
+    "opis": "Centrum prowadzone przez Fundację Wspólny Czas."
+  },
+  "CAL Maślice": {
+    "adres": "ul. Suwalska 11, Wrocław",
+    "www_url": "https://suwalska11.pl/grafik/",
+    "opis": "Centrum Aktywności Lokalnej na Maślicach."
+  },
+  "CAL Plac Grunwaldzki": {
+    "adres": "ul. Marii Skłodowskiej-Curie 63a, Wrocław",
+    "www_url": "https://placgrunwaldzki.com/kalendarz/",
+    "opis": "CAL Plac Grunwaldzki – OD NOWA."
+  },
+  "CAL Kowale": {
+    "adres": "ul. Ełcka 34, Wrocław",
+    "opis": "CAL Kowale, prowadzony przez Stowarzyszenie Światło. Otwarci na przyszłość."
+  },
+  "CAL Zakrzów": {
+    "adres": "ul. Wilanowska 29a, Wrocław",
+    "www_url": "https://zmieniajzakrzow.org.pl/",
+    "opis": "CAL Zakrzów, prowadzony przez Stowarzyszenie Zmieniaj Zakrzów."
+  },
+  "CAL Strachocin-Swojczyce-Wojnów": {
+    "adres": "ul. Swojczycka 118, Wrocław",
+    "www_url": "https://grupazpasja.pl/wydarzenia/lista/",
+    "opis": "Rewir Twórczy – CAL prowadzony przez Stowarzyszenie Grupa z Pasją."
+  },
+  "CAL Borek": {
+    "adres": "ul. Powstańców Śląskich 210-218, Wrocław",
+    "email": "calborek@gmail.com",
+    "telefon": "502 907 987",
+    "opis": "CAL Borek – Fundacja Odkrywamy Nieznane."
+  },
+  "CAL Przedmieście Świdnickie": {
+    "adres": "ul. Świdnicka 43-45, Wrocław",
+    "telefon": "500 769 987",
+    "www_url": "https://h13.pl/harmonogram/",
+    "opis": "PRZED·POKÓJ H13 – CAL Przedmieście Świdnickie."
+  }
+}

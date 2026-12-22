@@ -6,7 +6,7 @@ from datetime import datetime
 
 import requests
 
-from db import zapisz_wydarzenia
+from skrypty.db import zapisz_wydarzenia
 
 BASE_URL = "https://wspolnyczas.org/wp-admin/admin-ajax.php"
 API_ACTION = "wpamelia_api"
@@ -130,7 +130,7 @@ def run(conn, tydzien_od, tydzien_do):
 
 if __name__ == "__main__":
     from datetime import date, timedelta
-    from db import get_connection
+    from skrypty.db import get_connection
 
     ref = date.today()
     od = ref - timedelta(days=ref.weekday())

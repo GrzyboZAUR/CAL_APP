@@ -6,9 +6,15 @@ import importlib
 import traceback
 from datetime import date, timedelta
 
-from db import get_connection, zapisz_wydarzenia
+from skrypty.db import get_connection
 from scrapers import SCRAPERS
 
+import sys
+from pathlib import Path
+
+_ROOT = Path(__file__).resolve().parent.parent
+if str(_ROOT) not in sys.path:
+    sys.path.insert(0, str(_ROOT))
 
 def main():
     ap = argparse.ArgumentParser(description="Uruchom scrapery CAL-i")

@@ -9,7 +9,7 @@ from datetime import date, timedelta
 import requests
 from bs4 import BeautifulSoup
 
-from db import get_connection, zapisz_wydarzenia
+from skrypty.db import zapisz_wydarzenia
 
 BASE = "https://biblioteka.wroc.pl"
 INDEX_URL = f"{BASE}/harmonogram-dzialan/"
@@ -148,7 +148,7 @@ def parsuj_z_soup(soup, zrodlo_url: str):
             tytul, reszta = _parsuj_tytul_opis(opis)
 
             wydarzenia.append({
-                "cal": "Jagodno",
+                "cal": "CAL Jagodno",
                 "tytul": tytul,
                 "opis": reszta,
                 "kategoria": _kategoria(tytul + " " + reszta),
@@ -247,7 +247,7 @@ def run(conn, tydzien_od: date, tydzien_do: date):
 # ------------------------------------------------------------
 
 if __name__ == "__main__":
-    from db import get_connection
+    from skrypty.db import get_connection
 
     ref = date.today()
     od = ref - timedelta(days=ref.weekday())
